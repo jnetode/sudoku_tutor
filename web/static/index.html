@@ -16,7 +16,7 @@ button,.cell{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
 main{display:flex;flex-wrap:wrap;gap:24px;padding:20px;justify-content:center}
 h1{margin:0 0 8px;font-size:22px}
-#board{display:grid;grid-template-columns:repeat(9,1fr);width:min(92vw,504px);aspect-ratio:1;border:3px solid var(--thick)}
+#board{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,minmax(0,1fr));width:min(92vw,504px);aspect-ratio:1;border:3px solid var(--thick)}
 .cell{position:relative;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
 .cell.bl{border-left:3px solid var(--thick)}.cell.bt{border-top:3px solid var(--thick)}
 .cell .d{font-size:min(5.5vw,30px);color:var(--mine)}
