@@ -10,6 +10,8 @@
 <style>
 :root{--bg:#f6f5f1;--fg:#1d1d1b;--line:#b9b6ab;--thick:#1d1d1b;--given:#1d1d1b;--mine:#1f5fbf;--guess:#d32f2f;--sel:#cfe3ff;--hi:#9cc7ff;--pat:#ffe08a;--unit:#eef4ff;--ok:#1f7a3f;--err:#c62828}
 @media(prefers-color-scheme:dark){:root{--bg:#1b1b1a;--fg:#ecebe6;--line:#55534c;--thick:#ecebe6;--given:#ecebe6;--mine:#7db0ff;--guess:#ff6b6b;--sel:#27456e;--hi:#2f5f9e;--pat:#6b5a12;--unit:#262b33;--ok:#5fcf86;--err:#ff7a7a}}
+:root{--solved:#dff0d8}
+@media(prefers-color-scheme:dark){:root{--solved:#27412f}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 button,.cell{touch-action:manipulation}
 #pad button{min-height:44px;font-size:18px}
@@ -29,6 +31,8 @@ h1{margin:0 0 8px;font-size:22px}
 .cell.err{outline:3px solid var(--err);outline-offset:-3px}
 .cell.hi{background:var(--hi)}
 .m span.hl{color:var(--mine);font-weight:700}
+#board.solved{box-shadow:0 0 0 4px var(--ok)}
+#board.solved .cell{background:var(--solved)}
 @keyframes flash{0%{background:var(--hi)}100%{background:transparent}}
 .cell.flash{animation:flash 1.3s ease-out}
 #pad button.done{opacity:.3}
@@ -129,6 +133,8 @@ for (let d = 1; d <= 10; d++) {
 function render() {
   const pl = step && hl >= 4 ? step.placements : [], el = step && hl >= 4 ? step.eliminations : [];
   const pat = step && hl >= 3 ? step.pattern : [], un = step && hl >= 1 ? regionCells() : [];
+  const solved = S && S.solution && S.level === 0 && S.grid.every((v, i) => String(v) === S.solution[i]);
+  board.classList.toggle('solved', !!solved);
   cells.forEach((c, i) => {
     const v = S ? S.grid[i] : 0, p = pl.find(x => x[0] == i), cl = ['cell'];
     if (i % 9 % 3 == 0 && i % 9) cl.push('bl');
@@ -176,7 +182,9 @@ async function doAct(a) {
   const r = await post('/api/act', {state: S, action: a});
   if (!['hint', 'check_marks'].includes(a.type)) hist.push(prev);
   S = r.state; errs = r.errors; contr = r.contradictions;
-  if (prev && prev.grid) {
+  if (r.solved) {
+    flashing = new Set(); clearTimeout(flashT);
+  } else if (prev && prev.grid) {
     const before = completeUnits(prev), fl = new Set();
     completeUnits(S).forEach(k => { if (!before.has(k)) UNITS[k].forEach(i => fl.add(i)); });
     if (fl.size) { flashing = fl; clearTimeout(flashT); flashT = setTimeout(() => { flashing = new Set(); render(); }, 1400); }
